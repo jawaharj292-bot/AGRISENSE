@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { getAuthRedirectUrl, isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
 
@@ -99,12 +99,40 @@ export function AuthProvider({ children }) {
       email,
       password,
       options: {
+        emailRedirectTo: getAuthRedirectUrl('/auth/callback'),
         data: {
           full_name: fullName,
           preferred_language: preferredLanguage,
         },
       },
     });
+    if (error) throw error;
+    return data;
+  };
+
+  const resendConfirmation = async (email) => {
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: getAuthRedirectUrl('/auth/callback'),
+      },
+    });
+    if (error) throw error;
+  };
+
+  const requestPasswordReset = async (email) => {
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: getAuthRedirectUrl('/auth/callback?next=/reset-password'),
+    });
+    if (error) throw error;
+  };
+
+  const updatePassword = async (newPassword) => {
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { data, error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) throw error;
     return data;
   };
@@ -144,6 +172,9 @@ export function AuthProvider({ children }) {
     unreadCount,
     signIn,
     signUp,
+    resendConfirmation,
+    requestPasswordReset,
+    updatePassword,
     signOut,
     refreshProfile,
     refreshNotifications,
