@@ -1,0 +1,72 @@
+# ==========================================
+# Environment & Secrets (NEVER commit these)
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.p12
+*.keystore
+secrets/
+application-local.properties
+application-secret.properties
+
+# ==========================================
+# Java / Maven / Spring Boot
+# ==========================================
+target/
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+**/.mvn/wrapper/maven-wrapper.jar
+backend/HELP.md
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+
+# ==========================================
+# Node / React / Vite
+# ==========================================
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vite/
+
+# ==========================================
+# Builds / Temp / Uploads
+# ==========================================
+build/
+**/build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+uploads/
+tmp/
+
+# ==========================================
+# IDEs & OS
+# ==========================================
+.idea/
+*.iws
+*.iml
+*.ipr
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+.vscode/
+.DS_Store
+Thumbs.db
