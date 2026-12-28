@@ -140,19 +140,19 @@ export default function ExpertDashboardPage() {
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {scans.map((scan) => (
-            <div key={scan.id} className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
-              <div className="h-44 bg-slate-100">
+            <div key={scan.id} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-none">
+              <div className="h-44 bg-[var(--card-2)]">
                 {signedUrls[scan.id] ? (
                   <img src={signedUrls[scan.id]} alt="Submitted leaf" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-slate-400">Signed image unavailable</div>
+                  <div className="flex h-full items-center justify-center text-xs text-[var(--muted-foreground)]/80">Signed image unavailable</div>
                 )}
               </div>
               <div className="p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-slate-900">{scan.crops?.name || 'Unspecified Crop'}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="font-semibold text-[var(--foreground)]">{scan.crops?.name || 'Unspecified Crop'}</p>
+                    <p className="text-xs text-[var(--muted-foreground)]">
                       Farmer: {scan.profiles?.full_name || 'Farmer'} {scan.profiles?.district ? `(${scan.profiles.district})` : ''}
                     </p>
                   </div>
@@ -160,7 +160,7 @@ export default function ExpertDashboardPage() {
                     {scan.status.replaceAll('_', ' ')}
                   </Badge>
                 </div>
-                {scan.symptoms_noted && <p className="mt-2 text-xs text-slate-600">{scan.symptoms_noted}</p>}
+                {scan.symptoms_noted && <p className="mt-2 text-xs text-[var(--muted-foreground)]">{scan.symptoms_noted}</p>}
                 <button
                   onClick={() => {
                     setActiveScan(scan);

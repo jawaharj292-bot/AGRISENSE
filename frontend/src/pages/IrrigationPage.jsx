@@ -167,11 +167,11 @@ export default function IrrigationPage() {
         <div className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {devices.map((device) => (
-              <div key={device.id} className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+              <div key={device.id} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-none">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-semibold text-slate-900">{device.name}</h3>
-                    <p className="text-xs text-slate-500">{device.farms?.name} · UID: {device.device_uid}</p>
+                    <h3 className="font-semibold text-[var(--foreground)]">{device.name}</h3>
+                    <p className="text-xs text-[var(--muted-foreground)]">{device.farms?.name} · UID: {device.device_uid}</p>
                   </div>
                   <Badge variant={device.is_simulated ? 'amber' : 'emerald'}>
                     {device.is_simulated ? 'Simulated' : 'ESP32 Hardware'}
@@ -183,7 +183,7 @@ export default function IrrigationPage() {
                       <Activity className="h-3.5 w-3.5" /> Log Simulated Reading
                     </button>
                   )}
-                  <button onClick={() => deleteDevice(device.id)} className="rounded-xl border border-rose-200 px-3 py-2 text-rose-600 hover:bg-rose-50">
+                  <button onClick={() => deleteDevice(device.id)} className="rounded-xl border border-[var(--danger)]/35 px-3 py-2 text-[var(--danger)] hover:bg-[var(--danger-soft)]">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -192,17 +192,17 @@ export default function IrrigationPage() {
           </div>
 
           {chartData.length > 0 && (
-            <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-              <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900">
-                <Droplets className="h-5 w-5 text-emerald-600" /> Soil Moisture & Temperature History
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none">
+              <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
+                <Droplets className="h-5 w-5 text-[var(--accent)]" /> Soil Moisture & Temperature History
               </h2>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="time" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis dataKey="time" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <Tooltip contentStyle={{ backgroundColor: "var(--card)", borderColor: "var(--border-strong)", borderRadius: "12px", color: "var(--foreground)", fontSize: "12px" }} />
                     <Line type="monotone" dataKey="moisture" name="Moisture (%)" stroke="#059669" strokeWidth={2.5} dot={{ r: 3 }} />
                     <Line type="monotone" dataKey="temp" name="Soil Temp (°C)" stroke="#d97706" strokeWidth={2} dot={{ r: 2 }} />
                   </LineChart>
@@ -238,8 +238,8 @@ export default function IrrigationPage() {
               <option value="weather_station">Mini Weather Station</option>
             </select>
           </div>
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" checked={form.is_simulated} onChange={(e) => setForm({ ...form, is_simulated: e.target.checked })} className="rounded border-slate-300 text-emerald-600" />
+          <label className="flex items-center gap-2 text-sm text-[var(--foreground)]/90">
+            <input type="checkbox" checked={form.is_simulated} onChange={(e) => setForm({ ...form, is_simulated: e.target.checked })} className="rounded border-[var(--border-strong)] text-[var(--accent)]" />
             Mark as simulated sensor (uncheck for physical ESP32 hardware)
           </label>
           <div className="flex justify-end gap-2">

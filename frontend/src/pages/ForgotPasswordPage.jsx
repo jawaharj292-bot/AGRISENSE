@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Mail, Send, Sprout } from 'lucide-react';
+import { ArrowLeft, Mail, Send } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AlertBanner, btnPrimary, inputClass, labelClass } from '../components/ui/CommonUI';
 
@@ -26,70 +26,32 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-emerald-100/50 p-4">
-      <div className="w-full max-w-md rounded-3xl border border-emerald-100 bg-white p-8 shadow-xl shadow-emerald-900/5">
+    <div className="ag-hero-bg relative flex min-h-screen items-center justify-center bg-[var(--background)] p-4">
+      <div className="ag-grid-bg pointer-events-none absolute inset-0" />
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-[var(--border-strong)] bg-[var(--card)] p-8 shadow-2xl">
         <Link to="/" className="mb-6 flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
-            <Sprout className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-lg font-bold text-slate-900">AGRISENSE</p>
-            <p className="text-xs text-emerald-700">Account Recovery</p>
-          </div>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-bold text-[var(--accent-foreground)]">A</span>
+          <span className="text-sm font-semibold text-[var(--foreground)]">AGRISENSE</span>
         </Link>
-
-        <h1 className="text-2xl font-bold text-slate-900">Reset your password</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Enter your registered email and we will send a secure reset link pointing back to this app.
-        </p>
-
-        {error && (
-          <div className="mt-4">
-            <AlertBanner type="error" onClose={() => setError('')}>
-              {error}
-            </AlertBanner>
-          </div>
-        )}
-
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">Reset password</h1>
+        <p className="mt-1 text-sm text-[var(--muted-foreground)]">Enter your registered email to receive a secure reset link.</p>
+        {error && <div className="mt-4"><AlertBanner type="error" onClose={() => setError('')}>{error}</AlertBanner></div>}
         {sent ? (
           <div className="mt-6 space-y-4">
-            <AlertBanner type="success" title="Reset link sent">
-              Check your inbox (and spam folder) for <strong>{email}</strong>. Click the link inside to set a new password.
-            </AlertBanner>
-            <Link to="/login" className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline">
-              <ArrowLeft className="h-4 w-4" /> Back to Sign In
-            </Link>
+            <AlertBanner type="success" title="Reset link sent">Check your inbox for <strong>{email}</strong>.</AlertBanner>
+            <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In</Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="reset-email" className={labelClass}>
-                Email address
-              </label>
+              <label htmlFor="reset-email" className={labelClass}>Email address</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-                <input
-                  id="reset-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="farmer@example.com"
-                  className={`${inputClass} pl-10`}
-                />
+                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[var(--muted-foreground)]" />
+                <input id="reset-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="farmer@example.com" className={`${inputClass} pl-10`} />
               </div>
             </div>
-
-            <button type="submit" disabled={submitting} className={`${btnPrimary} w-full py-3`}>
-              <Send className="h-4 w-4" />
-              {submitting ? 'Sending link...' : 'Send Reset Link'}
-            </button>
-
-            <div className="pt-2 text-center">
-              <Link to="/login" className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline">
-                <ArrowLeft className="h-4 w-4" /> Back to Sign In
-              </Link>
-            </div>
+            <button type="submit" disabled={submitting} className={`${btnPrimary} w-full py-3`}><Send className="h-4 w-4" />{submitting ? 'Sending...' : 'Send Reset Link'}</button>
+            <div className="pt-2 text-center"><Link to="/login" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In</Link></div>
           </form>
         )}
       </div>

@@ -70,7 +70,7 @@ export default function NotificationsPage() {
             key={f}
             onClick={() => setFilter(f)}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold capitalize ${
-              filter === f ? 'bg-emerald-600 text-white' : 'border border-emerald-100 bg-white text-slate-600'
+              filter === f ? 'bg-[var(--accent)] text-[var(--accent-foreground)]' : 'border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]'
             }`}
           >
             {f}
@@ -91,19 +91,19 @@ export default function NotificationsPage() {
           {shown.map((item) => (
             <div
               key={item.id}
-              className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 shadow-sm sm:flex-row sm:items-center ${
-                item.is_read ? 'border-slate-200 bg-white' : 'border-emerald-200 bg-emerald-50/50'
+              className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 shadow-none sm:flex-row sm:items-center ${
+                item.is_read ? 'border-[var(--border)] bg-[var(--card)]' : 'border-[var(--border-strong)] bg-[var(--accent-soft)]'
               }`}
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-slate-900">{item.title}</p>
+                  <p className="font-semibold text-[var(--foreground)]">{item.title}</p>
                   <Badge variant={item.severity === 'critical' ? 'rose' : item.severity === 'warning' ? 'amber' : 'emerald'}>
                     {item.type.replaceAll('_', ' ')}
                   </Badge>
                 </div>
-                <p className="mt-1 text-sm text-slate-600">{item.message}</p>
-                <p className="mt-1 text-[11px] text-slate-400">{new Date(item.created_at).toLocaleString('en-IN')}</p>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">{item.message}</p>
+                <p className="mt-1 text-[11px] text-[var(--muted-foreground)]/80">{new Date(item.created_at).toLocaleString('en-IN')}</p>
               </div>
               <div className="flex items-center gap-2">
                 {!item.is_read && (
@@ -111,7 +111,7 @@ export default function NotificationsPage() {
                     Mark read
                   </button>
                 )}
-                <button onClick={() => removeItem(item.id)} className="rounded-xl border border-rose-200 p-2 text-rose-600 hover:bg-rose-50">
+                <button onClick={() => removeItem(item.id)} className="rounded-xl border border-[var(--danger)]/35 p-2 text-[var(--danger)] hover:bg-[var(--danger-soft)]">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>

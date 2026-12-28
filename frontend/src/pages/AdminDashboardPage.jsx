@@ -120,7 +120,7 @@ export default function AdminDashboardPage() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`rounded-xl px-4 py-2 text-xs font-semibold ${
-              tab === t.key ? 'bg-emerald-600 text-white' : 'border border-emerald-100 bg-white text-slate-600 hover:bg-emerald-50'
+              tab === t.key ? 'bg-[var(--accent)] text-[var(--accent-foreground)]' : 'border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-[var(--accent-soft)]'
             }`}
           >
             {t.label}
@@ -131,9 +131,9 @@ export default function AdminDashboardPage() {
       {loading ? (
         <LoadingSpinner label="Loading platform data..." />
       ) : tab === 'users' ? (
-        <div className="overflow-x-auto rounded-2xl border border-emerald-100 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-none">
           <table className="w-full min-w-[600px] text-left text-sm">
-            <thead className="border-b border-emerald-100 bg-emerald-50/50 text-xs uppercase text-slate-600">
+            <thead className="border-b border-[var(--border)] bg-[var(--accent-soft)] text-xs uppercase text-[var(--muted-foreground)]">
               <tr>
                 <th className="px-5 py-3">User</th>
                 <th className="px-5 py-3">District</th>
@@ -141,20 +141,20 @@ export default function AdminDashboardPage() {
                 <th className="px-5 py-3">Role</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[var(--border)]">
               {users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-5 py-3">
-                    <p className="font-semibold text-slate-900">{u.full_name || 'Unnamed'}</p>
-                    <p className="text-xs text-slate-500">{u.email}</p>
+                    <p className="font-semibold text-[var(--foreground)]">{u.full_name || 'Unnamed'}</p>
+                    <p className="text-xs text-[var(--muted-foreground)]">{u.email}</p>
                   </td>
-                  <td className="px-5 py-3 text-slate-600">{u.district || '—'}</td>
+                  <td className="px-5 py-3 text-[var(--muted-foreground)]">{u.district || '—'}</td>
                   <td className="px-5 py-3 uppercase text-xs">{u.preferred_language}</td>
                   <td className="px-5 py-3">
                     <select
                       value={u.role}
                       onChange={(e) => updateUserRole(u.id, e.target.value)}
-                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold"
+                      className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold"
                     >
                       <option value="farmer">farmer</option>
                       <option value="expert">expert</option>
@@ -168,7 +168,7 @@ export default function AdminDashboardPage() {
         </div>
       ) : tab === 'crops' ? (
         <div className="space-y-6">
-          <form onSubmit={addCrop} className="grid gap-3 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:grid-cols-5">
+          <form onSubmit={addCrop} className="grid gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-none sm:grid-cols-5">
             <input required className={inputClass} placeholder="Crop name" value={newCrop.name} onChange={(e) => setNewCrop({ ...newCrop, name: e.target.value })} />
             <input className={inputClass} placeholder="Tamil name" value={newCrop.name_ta} onChange={(e) => setNewCrop({ ...newCrop, name_ta: e.target.value })} />
             <input className={inputClass} placeholder="Season" value={newCrop.season} onChange={(e) => setNewCrop({ ...newCrop, season: e.target.value })} />
@@ -177,19 +177,19 @@ export default function AdminDashboardPage() {
           </form>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {crops.map((c) => (
-              <div key={c.id} className="flex items-center justify-between rounded-xl border border-emerald-100 bg-white p-4">
+              <div key={c.id} className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
                 <div>
                   <p className="font-semibold">{c.name}</p>
-                  <p className="text-xs text-slate-500">{c.name_ta} · {c.category}</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{c.name_ta} · {c.category}</p>
                 </div>
-                <button onClick={() => deleteRow('crops', c.id)} className="text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => deleteRow('crops', c.id)} className="text-[var(--danger)]"><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
         </div>
       ) : tab === 'diseases' ? (
         <div className="space-y-6">
-          <form onSubmit={addDisease} className="grid gap-3 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:grid-cols-4">
+          <form onSubmit={addDisease} className="grid gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-none sm:grid-cols-4">
             <input required className={inputClass} placeholder="Disease name" value={newDisease.name} onChange={(e) => setNewDisease({ ...newDisease, name: e.target.value })} />
             <input className={inputClass} placeholder="Tamil name" value={newDisease.name_ta} onChange={(e) => setNewDisease({ ...newDisease, name_ta: e.target.value })} />
             <select className={inputClass} value={newDisease.severity_level} onChange={(e) => setNewDisease({ ...newDisease, severity_level: e.target.value })}>
@@ -199,19 +199,19 @@ export default function AdminDashboardPage() {
           </form>
           <div className="grid gap-3 sm:grid-cols-2">
             {diseases.map((d) => (
-              <div key={d.id} className="flex items-center justify-between rounded-xl border border-emerald-100 bg-white p-4">
+              <div key={d.id} className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
                 <div>
                   <p className="font-semibold">{d.name}</p>
-                  <p className="text-xs text-slate-500">{d.name_ta} · {d.severity_level}</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{d.name_ta} · {d.severity_level}</p>
                 </div>
-                <button onClick={() => deleteRow('diseases', d.id)} className="text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => deleteRow('diseases', d.id)} className="text-[var(--danger)]"><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
         </div>
       ) : (
         <div className="space-y-6">
-          <form onSubmit={addPrice} className="space-y-3 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+          <form onSubmit={addPrice} className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-none">
             <div className="grid gap-3 sm:grid-cols-4">
               <div><label className={labelClass}>Commodity *</label><input required className={inputClass} value={newPrice.commodity_name} onChange={(e) => setNewPrice({ ...newPrice, commodity_name: e.target.value })} placeholder="Tomato" /></div>
               <div><label className={labelClass}>Market *</label><input required className={inputClass} value={newPrice.market_name} onChange={(e) => setNewPrice({ ...newPrice, market_name: e.target.value })} placeholder="Coimbatore" /></div>
@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
               <div><label className={labelClass}>Date *</label><input required type="date" className={inputClass} value={newPrice.price_date} onChange={(e) => setNewPrice({ ...newPrice, price_date: e.target.value })} /></div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="flex items-center gap-2 text-xs text-slate-700">
+              <label className="flex items-center gap-2 text-xs text-[var(--foreground)]/90">
                 <input type="checkbox" checked={newPrice.is_sample_data} onChange={(e) => setNewPrice({ ...newPrice, is_sample_data: e.target.checked })} />
                 Tag as Sample Data (required unless verified from official mandi feed)
               </label>
@@ -228,14 +228,14 @@ export default function AdminDashboardPage() {
           </form>
           <div className="space-y-2">
             {prices.map((p) => (
-              <div key={p.id} className="flex items-center justify-between rounded-xl border border-emerald-100 bg-white p-4">
+              <div key={p.id} className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
                 <div>
                   <p className="font-semibold">{p.commodity_name} — ₹{p.modal_price} / {p.unit}</p>
-                  <p className="text-xs text-slate-500">{p.market_name}, {p.state} · {p.price_date}</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{p.market_name}, {p.state} · {p.price_date}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={p.is_sample_data ? 'amber' : 'emerald'}>{p.is_sample_data ? 'Sample' : 'Verified'}</Badge>
-                  <button onClick={() => deleteRow('market_prices', p.id)} className="text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={() => deleteRow('market_prices', p.id)} className="text-[var(--danger)]"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             ))}

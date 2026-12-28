@@ -167,7 +167,7 @@ export default function WeatherPage() {
           </div>
 
           <div className="space-y-3">
-            <h2 className="text-base font-semibold text-slate-900">Farming Weather Advisories</h2>
+            <h2 className="text-base font-semibold text-[var(--foreground)]">Farming Weather Advisories</h2>
             {weather.alerts.map((alert, i) => (
               <AlertBanner
                 key={i}
@@ -179,18 +179,18 @@ export default function WeatherPage() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900">
-              <CloudSun className="h-5 w-5 text-emerald-600" />
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none">
+            <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
+              <CloudSun className="h-5 w-5 text-[var(--accent)]" />
               7-Day Temperature & Rainfall Forecast
             </h2>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={weather.forecast}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <Tooltip contentStyle={{ backgroundColor: "var(--card)", borderColor: "var(--border-strong)", borderRadius: "12px", color: "var(--foreground)", fontSize: "12px" }} />
                   <Legend />
                   <Bar dataKey="tempMax" name="Max Temp (°C)" fill="#059669" radius={[6, 6, 0, 0]} />
                   <Bar dataKey="rainfallMm" name="Rainfall (mm)" fill="#0284c7" radius={[6, 6, 0, 0]} />

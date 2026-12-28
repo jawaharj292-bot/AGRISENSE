@@ -135,10 +135,10 @@ export default function DashboardPage() {
 
       {/* Weather + Soil Moisture */}
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm lg:col-span-5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Weather Summary</h2>
-            <Link to="/weather" className="text-xs font-semibold text-emerald-700 hover:underline">
+            <h2 className="text-base font-semibold text-[var(--foreground)]">Weather Summary</h2>
+            <Link to="/weather" className="text-xs font-semibold text-[var(--accent)] hover:underline">
               7-day forecast →
             </Link>
           </div>
@@ -153,20 +153,20 @@ export default function DashboardPage() {
                 <CloudSun className="h-12 w-12 text-emerald-100" />
               </div>
               <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <Droplets className="mx-auto h-4 w-4 text-sky-600" />
+                <div className="rounded-xl bg-[var(--card-2)] p-3">
+                  <Droplets className="mx-auto h-4 w-4 text-[var(--info)]" />
                   <p className="mt-1 text-sm font-bold">{weather.current.humidityPct}%</p>
-                  <p className="text-[11px] text-slate-500">Humidity</p>
+                  <p className="text-[11px] text-[var(--muted-foreground)]">Humidity</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <Thermometer className="mx-auto h-4 w-4 text-amber-600" />
+                <div className="rounded-xl bg-[var(--card-2)] p-3">
+                  <Thermometer className="mx-auto h-4 w-4 text-[var(--warning)]" />
                   <p className="mt-1 text-sm font-bold">{weather.current.rainfallMm} mm</p>
-                  <p className="text-[11px] text-slate-500">Rainfall</p>
+                  <p className="text-[11px] text-[var(--muted-foreground)]">Rainfall</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <Wind className="mx-auto h-4 w-4 text-emerald-600" />
+                <div className="rounded-xl bg-[var(--card-2)] p-3">
+                  <Wind className="mx-auto h-4 w-4 text-[var(--accent)]" />
                   <p className="mt-1 text-sm font-bold">{weather.current.windSpeedKmh} km/h</p>
-                  <p className="text-[11px] text-slate-500">Wind</p>
+                  <p className="text-[11px] text-[var(--muted-foreground)]">Wind</p>
                 </div>
               </div>
             </div>
@@ -182,17 +182,17 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm lg:col-span-7">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">Soil Moisture Trend</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-base font-semibold text-[var(--foreground)]">Soil Moisture Trend</h2>
+              <p className="text-xs text-[var(--muted-foreground)]">
                 {latestMoisture
                   ? `Latest: ${latestMoisture.moisture}% (${latestMoisture.simulated ? 'Simulated' : 'ESP32 Hardware'})`
                   : 'No sensor readings recorded yet'}
               </p>
             </div>
-            <Link to="/irrigation" className="text-xs font-semibold text-emerald-700 hover:underline">
+            <Link to="/irrigation" className="text-xs font-semibold text-[var(--accent)] hover:underline">
               Manage sensors →
             </Link>
           </div>
@@ -207,10 +207,10 @@ export default function DashboardPage() {
                       <stop offset="95%" stopColor="#059669" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="time" tick={{ fontSize: 12 }} />
-                  <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(v) => [`${v}%`, 'Soil Moisture']} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="time" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <Tooltip contentStyle={{ backgroundColor: "var(--card)", borderColor: "var(--border-strong)", borderRadius: "12px", color: "var(--foreground)", fontSize: "12px" }} formatter={(v) => [`${v}%`, 'Soil Moisture']} />
                   <Area type="monotone" dataKey="moisture" stroke="#059669" strokeWidth={2.5} fill="url(#moistureGrad)" />
                 </AreaChart>
               </ResponsiveContainer>
@@ -230,10 +230,10 @@ export default function DashboardPage() {
 
       {/* Recent Scans & Recommendations */}
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Recent Disease Scans</h2>
-            <Link to="/disease-detection" className="text-xs font-semibold text-emerald-700 hover:underline">
+            <h2 className="text-base font-semibold text-[var(--foreground)]">Recent Disease Scans</h2>
+            <Link to="/disease-detection" className="text-xs font-semibold text-[var(--accent)] hover:underline">
               View all →
             </Link>
           </div>
@@ -246,14 +246,14 @@ export default function DashboardPage() {
               />
             </div>
           ) : (
-            <div className="mt-4 divide-y divide-slate-100">
+            <div className="mt-4 divide-y divide-[var(--border)]">
               {recentScans.map((scan) => (
                 <div key={scan.id} className="flex items-center justify-between gap-3 py-3">
                   <div>
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-[var(--foreground)]">
                       {scan.predicted_label || 'Awaiting Analysis'}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[var(--muted-foreground)]">
                       {scan.crops?.name || 'Unspecified crop'} · {new Date(scan.created_at).toLocaleDateString('en-IN')}
                     </p>
                   </div>
@@ -266,10 +266,10 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Farming Recommendations</h2>
-            <Link to="/assistant" className="text-xs font-semibold text-emerald-700 hover:underline">
+            <h2 className="text-base font-semibold text-[var(--foreground)]">Farming Recommendations</h2>
+            <Link to="/assistant" className="text-xs font-semibold text-[var(--accent)] hover:underline">
               Ask AI Assistant →
             </Link>
           </div>
@@ -284,14 +284,14 @@ export default function DashboardPage() {
           ) : (
             <div className="mt-4 space-y-3">
               {recommendations.map((rec) => (
-                <div key={rec.id} className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3.5">
+                <div key={rec.id} className="rounded-xl border border-[var(--border)] bg-[var(--accent-soft)] p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900">{rec.title}</p>
+                    <p className="text-sm font-semibold text-[var(--foreground)]">{rec.title}</p>
                     <Badge variant={rec.priority === 'urgent' || rec.priority === 'high' ? 'rose' : 'emerald'}>
                       {rec.priority}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">{rec.content}</p>
+                  <p className="mt-1 text-xs text-[var(--muted-foreground)]">{rec.content}</p>
                 </div>
               ))}
             </div>

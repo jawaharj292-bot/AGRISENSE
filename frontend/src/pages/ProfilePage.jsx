@@ -76,11 +76,11 @@ export default function ProfilePage() {
       {error && <div className="mb-4"><AlertBanner type="error" onClose={() => setError('')}>{error}</AlertBanner></div>}
       {success && <div className="mb-4"><AlertBanner type="success" onClose={() => setSuccess('')}>{success}</AlertBanner></div>}
 
-      <form onSubmit={handleSave} className="space-y-5 rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+      <form onSubmit={handleSave} className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none">
+        <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
           <div>
-            <p className="text-sm font-semibold text-slate-900">{user?.email}</p>
-            <p className="text-xs text-slate-500">Account ID: {user?.id?.slice(0, 8)}…</p>
+            <p className="text-sm font-semibold text-[var(--foreground)]">{user?.email}</p>
+            <p className="text-xs text-[var(--muted-foreground)]">Account ID: {user?.id?.slice(0, 8)}…</p>
           </div>
           <Badge variant="emerald">
             <span className="capitalize">{role}</span>

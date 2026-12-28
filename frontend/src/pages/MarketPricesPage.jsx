@@ -121,27 +121,27 @@ export default function MarketPricesPage() {
         />
       ) : (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">Modal Price Comparison (₹ / quintal)</h2>
+              <h2 className="text-base font-semibold text-[var(--foreground)]">Modal Price Comparison (₹ / quintal)</h2>
               <Badge variant="emerald">{sourceInfo}</Badge>
             </div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(v) => [`₹${v}`, 'Modal Price']} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <Tooltip contentStyle={{ backgroundColor: "var(--card)", borderColor: "var(--border-strong)", borderRadius: "12px", color: "var(--foreground)", fontSize: "12px" }} formatter={(v) => [`₹${v}`, 'Modal Price']} />
                   <Bar dataKey="price" fill="#059669" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-emerald-100 bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-none">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="border-b border-emerald-100 bg-emerald-50/50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <thead className="border-b border-[var(--border)] bg-[var(--accent-soft)] text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
                 <tr>
                   <th className="px-5 py-3">Commodity</th>
                   <th className="px-5 py-3">Market</th>
@@ -150,15 +150,15 @@ export default function MarketPricesPage() {
                   <th className="px-5 py-3">Date & Source</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--border)]">
                 {records.map((row, idx) => (
                   <tr key={row.id || idx}>
-                    <td className="px-5 py-3 font-medium text-slate-900">{row.commodity_name}</td>
-                    <td className="px-5 py-3 text-slate-600">{row.market_name}{row.district ? `, ${row.district}` : ''}</td>
-                    <td className="px-5 py-3 text-slate-600">₹{row.min_price ?? '—'} / ₹{row.max_price ?? '—'}</td>
-                    <td className="px-5 py-3 font-bold text-emerald-700">₹{row.modal_price}</td>
+                    <td className="px-5 py-3 font-medium text-[var(--foreground)]">{row.commodity_name}</td>
+                    <td className="px-5 py-3 text-[var(--muted-foreground)]">{row.market_name}{row.district ? `, ${row.district}` : ''}</td>
+                    <td className="px-5 py-3 text-[var(--muted-foreground)]">₹{row.min_price ?? '—'} / ₹{row.max_price ?? '—'}</td>
+                    <td className="px-5 py-3 font-bold text-[var(--accent)]">₹{row.modal_price}</td>
                     <td className="px-5 py-3">
-                      <p className="text-xs text-slate-600">{row.price_date}</p>
+                      <p className="text-xs text-[var(--muted-foreground)]">{row.price_date}</p>
                       <Badge variant={row.is_sample_data ? 'amber' : 'emerald'}>
                         {row.is_sample_data ? 'Sample Data' : row.data_source}
                       </Badge>

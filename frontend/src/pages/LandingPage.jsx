@@ -1,231 +1,251 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Bot,
-  CloudSun,
-  Database,
-  Droplets,
-  Leaf,
-  MapPin,
-  ScanLine,
-  ShieldCheck,
-  Sprout,
-  Stethoscope,
-  Store,
-} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Moon, ShieldCheck, Sun } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-
-const FEATURES = [
-  {
-    icon: MapPin,
-    title: 'Farm & Crop Management',
-    desc: 'Register farms with GPS coordinates, track planting dates, growth stages, and harvest history.',
-  },
-  {
-    icon: ScanLine,
-    title: 'Disease Scan & Storage',
-    desc: 'Upload leaf images privately to Supabase Storage with real ML API hooks and expert review workflows.',
-  },
-  {
-    icon: CloudSun,
-    title: 'Live Weather Intelligence',
-    desc: 'Real-time temperature, humidity, rainfall, 7-day forecast, and automatic field advisories.',
-  },
-  {
-    icon: Droplets,
-    title: 'Smart Irrigation (IoT-Ready)',
-    desc: 'Track simulated or ESP32 soil moisture readings with crop-aware watering recommendations.',
-  },
-  {
-    icon: Store,
-    title: 'Market Price Intelligence',
-    desc: 'Compare mandi prices across locations via Agmarknet / data.gov.in with transparent source labeling.',
-  },
-  {
-    icon: Bot,
-    title: 'English & Tamil AI Assistant',
-    desc: 'Conversational farming support powered server-side via secure Vercel Serverless Functions.',
-  },
-];
+import { useTheme } from '../context/ThemeContext';
+import { DynamicHero } from '../components/ui/dynamic-hero';
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
+  const navigate = useNavigate();
   const [counts, setCounts] = useState({ crops: 0, diseases: 0, live: false });
+  const [liveWeather, setLiveWeather] = useState(null);
 
   useEffect(() => {
-    if (!supabase) return;
-    Promise.all([
-      supabase.from('crops').select('id', { count: 'exact', head: true }),
-      supabase.from('diseases').select('id', { count: 'exact', head: true }),
-    ]).then(([c, d]) => {
-      setCounts({
-        crops: c.count || 0,
-        diseases: d.count || 0,
-        live: !c.error && !d.error,
+    if (supabase) {
+      Promise.all([
+        supabase.from('crops').select('id', { count: 'exact', head: true }),
+        supabase.from('diseases').select('id', { count: 'exact', head: true }),
+      ]).then(([c, d]) => {
+        setCounts({
+          crops: c.count || 0,
+          diseases: d.count || 0,
+          live: !c.error && !d.error,
+        });
       });
-    });
+    }
+
+    fetch('/api/weather?lat=11.0168&lon=76.9558&name=Coimbatore')
+      .then((r) => (r.ok && r.headers.get('content-type')?.includes('application/json') ? r.json() : null))
+      .then((d) => {
+        if (d?.current) setLiveWeather(d);
+      })
+      .catch(() => {});
   }, []);
 
+  const previewWindow = (
+    <div>
+      {/* Window Chrome */}
+      <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3 text-xs text-[var(--muted-foreground)]">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+        </div>
+        <span className="font-mono text-[11px]">agrisense-up.vercel.app/dashboard</span>
+        <span className="font-mono text-[11px] text-[var(--accent)]">
+          ● {counts.live ? 'RLS ACTIVE' : 'SYNCING'}
+        </span>
+      </div>
+
+      {/* Preview Body */}
+      <div className="grid md:grid-cols-12">
+        <div className="hidden flex-col justify-between border-r border-[var(--border)] p-4 text-xs md:col-span-3 md:flex">
+          <div className="space-y-1">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--accent-soft)] px-3 py-2 font-medium text-[var(--accent)]">
+              Dashboard
+            </div>
+            {['Farms & GPS', 'Crop Cycles', 'Disease Lab', 'Live Weather', 'Irrigation', 'Mandi Prices', 'AI Assistant'].map((label) => (
+              <div key={label} className="rounded-lg px-3 py-2 text-[var(--muted-foreground)]">
+                {label}
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 border-t border-[var(--border)] pt-3 font-mono text-[10px] text-[var(--muted-foreground)]">
+            Tamil Nadu · EN / தமிழ்
+          </div>
+        </div>
+
+        <div className="space-y-5 p-5 sm:p-6 md:col-span-9">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-3.5 text-left">
+              <p className="text-[11px] text-[var(--muted-foreground)]">Weather (Live)</p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">
+                {liveWeather?.current?.temperatureC != null ? `${liveWeather.current.temperatureC}°C` : 'Live'}
+              </p>
+              <p className="text-[11px] text-[var(--accent)]">
+                {liveWeather?.current?.humidityPct != null ? `${liveWeather.current.humidityPct}% Humidity` : 'Open-Meteo'}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-3.5 text-left">
+              <p className="text-[11px] text-[var(--muted-foreground)]">Reference Crops</p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">
+                {counts.crops || '—'}
+              </p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">Supabase DB</p>
+            </div>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-3.5 text-left">
+              <p className="text-[11px] text-[var(--muted-foreground)]">Disease Catalog</p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">
+                {counts.diseases || '—'}
+              </p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">EN / TA guides</p>
+            </div>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-3.5 text-left">
+              <p className="text-[11px] text-[var(--muted-foreground)]">Security Layer</p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">13</p>
+              <p className="text-[11px] text-[var(--accent)]">RLS Tables</p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-4 text-left">
+            <div className="mb-3 flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--foreground)]">Telemetry & Forecast Preview</span>
+              <span className="font-mono text-[11px] text-[var(--muted-foreground)]">ESP32-Ready · Open-Meteo</span>
+            </div>
+            <svg viewBox="0 0 600 120" className="h-24 w-full overflow-visible">
+              <defs>
+                <linearGradient id="agHeroArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="28" x2="600" y2="28" stroke="var(--border)" strokeDasharray="4 4" />
+              <line x1="0" y1="68" x2="600" y2="68" stroke="var(--border)" strokeDasharray="4 4" />
+              <line x1="0" y1="108" x2="600" y2="108" stroke="var(--border)" />
+              <path
+                d="M0,78 C85,68 125,40 205,52 C285,64 325,26 410,38 C495,50 530,22 600,30 L600,108 L0,108 Z"
+                fill="url(#agHeroArea)"
+              />
+              <path
+                d="M0,78 C85,68 125,40 205,52 C285,64 325,26 410,38 C495,50 530,22 600,30"
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="2.2"
+              />
+              <circle cx="410" cy="38" r="4" fill="var(--accent)" />
+              <circle cx="600" cy="30" r="4" fill="var(--accent)" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-emerald-50/40 text-slate-900">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-emerald-100/80 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+      <div className="ag-hero-bg relative overflow-x-clip">
+        <div className="ag-grid-bg pointer-events-none absolute inset-0" />
+
+        {/* Minimalist Top Navbar */}
+        <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-              <Sprout className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-lg font-bold tracking-tight text-slate-900">AGRISENSE</p>
-              <p className="text-[11px] font-medium text-emerald-700">AI Smart Agriculture</p>
-            </div>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-bold text-[var(--accent-foreground)]">
+              A
+            </span>
+            <span className="text-sm font-semibold tracking-tight">AGRISENSE</span>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            {isAuthenticated ? (
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-              >
-                Open Dashboard
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="rounded-xl px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-                >
-                  Get Started
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+          <nav className="hidden items-center gap-6 text-xs font-medium text-[var(--muted-foreground)] sm:flex">
+            <a href="#platform" className="transition hover:text-[var(--foreground)]">Platform</a>
+            <Link to="/weather" className="transition hover:text-[var(--foreground)]">Weather</Link>
+            <Link to="/market-prices" className="transition hover:text-[var(--foreground)]">Mandi Prices</Link>
+            <Link to="/assistant" className="transition hover:text-[var(--foreground)]">AI Assistant</Link>
+          </nav>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:pt-20">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
-              <Leaf className="h-3.5 w-3.5" />
-              Built for Indian Farmers · English & தமிழ்
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-              Smarter decisions for every{' '}
-              <span className="text-emerald-600">acre you cultivate</span>.
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              AGRISENSE brings farm management, live weather intelligence, ESP32-ready soil moisture
-              irrigation, crop disease workflows, market prices, and bilingual AI guidance into one
-              secure full-stack platform powered by Vercel and Supabase.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                to={isAuthenticated ? '/dashboard' : '/register'}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700"
-              >
-                {isAuthenticated ? 'Go to Dashboard' : 'Create Farmer Account'}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-6 py-3.5 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
-              >
-                Sign In to Workspace
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/5">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                    Platform Status
-                  </p>
-                  <p className="text-lg font-bold text-slate-900">Full-Stack Live Check</p>
-                </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    counts.live
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-amber-100 text-amber-800'
-                  }`}
-                >
-                  {counts.live ? 'Supabase Online' : 'Connecting...'}
-                </span>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-4">
-                <div className="rounded-2xl bg-emerald-50/70 p-4">
-                  <Database className="h-5 w-5 text-emerald-600" />
-                  <p className="mt-2 text-2xl font-bold text-slate-900">{counts.crops || '—'}</p>
-                  <p className="text-xs text-slate-600">Reference Crops</p>
-                </div>
-                <div className="rounded-2xl bg-emerald-50/70 p-4">
-                  <Stethoscope className="h-5 w-5 text-emerald-600" />
-                  <p className="mt-2 text-2xl font-bold text-slate-900">{counts.diseases || '—'}</p>
-                  <p className="text-xs text-slate-600">Disease Profiles</p>
-                </div>
-                <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-emerald-100 bg-white p-4">
-                  <ShieldCheck className="h-6 w-6 shrink-0 text-emerald-600" />
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">Row Level Security Active</p>
-                    <p className="text-xs text-slate-500">
-                      13 PostgreSQL tables secured with farmer, expert, and admin access rules.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Grid */}
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-        <div className="mb-10 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-            Everything Your Farm Needs in One Place
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base">
-            Designed with honest data practices — live APIs where connected, clear status labels
-            where external keys are awaited.
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          <div className="flex items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Crisp Daylight' : 'Switch to Obsidian Dark'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                <Icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
-            </div>
-          ))}
+              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
+            <Link
+              to={isAuthenticated ? '/dashboard' : '/login'}
+              className="rounded-full border border-[var(--border-strong)] bg-[var(--card)] px-3.5 py-1.5 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--card-2)]"
+            >
+              {isAuthenticated ? 'Dashboard' : 'Sign In'}
+            </Link>
+          </div>
+        </header>
+
+        <DynamicHero
+          badge={
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+              Live · Supabase + Open-Meteo + Agmarknet
+            </span>
+          }
+          heading="Precision intelligence for"
+          headingAccent="every acre you farm."
+          tagline="One crisp command center for crop cycles, live weather advisories, ESP32-ready soil irrigation, private leaf diagnostics, mandi prices, and bilingual English/Tamil AI guidance."
+          buttonText={isAuthenticated ? 'Open Farmer Workspace' : 'Create Farmer Account'}
+          onButtonClick={() => navigate(isAuthenticated ? '/dashboard' : '/register')}
+          secondaryAction={
+            <Link
+              to={isAuthenticated ? '/weather' : '/login'}
+              className="rounded-full border border-[var(--border-strong)] bg-[var(--card)] px-5 py-2.5 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--card-2)]"
+            >
+              {isAuthenticated ? 'Live Weather' : 'Sign In'}
+            </Link>
+          }
+          previewContent={previewWindow}
+        />
+      </div>
+
+      {/* Hairline 3-Column Feature Strip */}
+      <section id="platform" className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
+        <div className="grid overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] sm:grid-cols-3">
+          <div className="border-b border-[var(--border)] p-6 sm:border-b-0 sm:border-r">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+              01 / DIAGNOSTICS
+            </p>
+            <h3 className="mt-2.5 text-sm font-semibold text-[var(--foreground)]">
+              Private Leaf Scans
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
+              Signed Supabase Storage uploads with expert review queues and honest ML confidence
+              tracking — zero fake predictions.
+            </p>
+          </div>
+          <div className="border-b border-[var(--border)] p-6 sm:border-b-0 sm:border-r">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+              02 / TELEMETRY
+            </p>
+            <h3 className="mt-2.5 text-sm font-semibold text-[var(--foreground)]">
+              ESP32-Ready Irrigation
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
+              Simulated and physical hardware soil moisture streams are clearly separated with
+              automatic irrigation guidance.
+            </p>
+          </div>
+          <div className="p-6">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+              03 / MARKETS & AI
+            </p>
+            <h3 className="mt-2.5 text-sm font-semibold text-[var(--foreground)]">
+              Agmarknet & Bilingual AI
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
+              Live weather and Indian mandi price integrations paired with English & தமிழ் support
+              proxied securely server-side.
+            </p>
+          </div>
         </div>
       </section>
 
-      <footer className="border-t border-emerald-100 bg-white py-8 text-center text-xs text-slate-500">
-        <p className="font-medium text-slate-700">
-          AGRISENSE — AI-Powered Smart Agriculture Assistant
-        </p>
-        <p className="mt-1">Hosted on Vercel · Powered by Supabase PostgreSQL, Auth, Storage & Serverless APIs</p>
+      <footer className="border-t border-[var(--border)] py-8">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-5 text-xs text-[var(--muted-foreground)] sm:flex-row sm:px-8">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
+            <span>AGRISENSE · Secured by Supabase Row Level Security</span>
+          </div>
+          <span className="font-mono text-[11px]">Vercel Full-Stack · EN / தமிழ்</span>
+        </div>
       </footer>
     </div>
   );

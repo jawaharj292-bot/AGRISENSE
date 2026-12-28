@@ -158,8 +158,8 @@ export default function CropsPage() {
             onClick={() => setFilter(key)}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
               filter === key
-                ? 'bg-emerald-600 text-white'
-                : 'border border-emerald-100 bg-white text-slate-600 hover:bg-emerald-50'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
+                : 'border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-[var(--accent-soft)]'
             }`}
           >
             {key}
@@ -177,9 +177,9 @@ export default function CropsPage() {
           action={farms.length > 0 && <button onClick={() => setModalOpen(true)} className={btnPrimary}><Plus className="h-4 w-4" /> Add Crop Cycle</button>}
         />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-emerald-100 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-none">
           <table className="w-full min-w-[700px] text-left text-sm">
-            <thead className="border-b border-emerald-100 bg-emerald-50/50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <thead className="border-b border-[var(--border)] bg-[var(--accent-soft)] text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
               <tr>
                 <th className="px-5 py-3.5">Crop</th>
                 <th className="px-5 py-3.5">Farm</th>
@@ -189,17 +189,17 @@ export default function CropsPage() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[var(--border)]">
               {filtered.map((cycle) => (
-                <tr key={cycle.id} className="hover:bg-emerald-50/20">
+                <tr key={cycle.id} className="hover:bg-[var(--card-2)]/60">
                   <td className="px-5 py-4">
-                    <p className="font-semibold text-slate-900">
-                      {cycle.crops?.name} {cycle.crops?.name_ta && <span className="text-emerald-700">({cycle.crops.name_ta})</span>}
+                    <p className="font-semibold text-[var(--foreground)]">
+                      {cycle.crops?.name} {cycle.crops?.name_ta && <span className="text-[var(--accent)]">({cycle.crops.name_ta})</span>}
                     </p>
-                    <p className="text-xs text-slate-500">{cycle.variety || 'Standard variety'} {cycle.planted_area_acres ? `· ${cycle.planted_area_acres} ac` : ''}</p>
+                    <p className="text-xs text-[var(--muted-foreground)]">{cycle.variety || 'Standard variety'} {cycle.planted_area_acres ? `· ${cycle.planted_area_acres} ac` : ''}</p>
                   </td>
-                  <td className="px-5 py-4 text-slate-700">{cycle.farms?.name || '—'}</td>
-                  <td className="px-5 py-4 text-xs text-slate-600">
+                  <td className="px-5 py-4 text-[var(--foreground)]/90">{cycle.farms?.name || '—'}</td>
+                  <td className="px-5 py-4 text-xs text-[var(--muted-foreground)]">
                     <p>Planted: {cycle.planting_date}</p>
                     <p>Expected: {cycle.expected_harvest_date || '—'}</p>
                   </td>
@@ -207,7 +207,7 @@ export default function CropsPage() {
                     <select
                       value={cycle.growth_stage}
                       onChange={(e) => handleStageChange(cycle.id, e.target.value)}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium capitalize text-slate-800 focus:border-emerald-500 focus:outline-none"
+                      className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-medium capitalize text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none"
                     >
                       {STAGES.map((s) => (
                         <option key={s} value={s}>{s}</option>
@@ -220,7 +220,7 @@ export default function CropsPage() {
                     </Badge>
                   </td>
                   <td className="px-5 py-4 text-right">
-                    <button onClick={() => handleDelete(cycle.id)} className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50">
+                    <button onClick={() => handleDelete(cycle.id)} className="rounded-lg p-1.5 text-[var(--danger)] hover:bg-[var(--danger-soft)]">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </td>
