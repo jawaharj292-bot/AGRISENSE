@@ -111,7 +111,7 @@ export default async function handler(req, res) {
     }
     const base64Data = Buffer.from(arrayBuffer).toString('base64');
 
-    const model = process.env.GEMINI_VISION_MODEL || process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const model = process.env.GEMINI_VISION_MODEL || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     const userPrompt = cropName
       ? `Crop reported by farmer: ${String(cropName).slice(0, 80)}. Analyze this leaf photo.`
       : 'Analyze this crop leaf photo.';

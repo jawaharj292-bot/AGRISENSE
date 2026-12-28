@@ -35,7 +35,7 @@ export default async function handler(req, res) {
 
   try {
     if (geminiKey) {
-      const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+      const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
       const contents = [
         ...history.slice(-6).map((m) => ({
           role: m.role === 'assistant' ? 'model' : 'user',
