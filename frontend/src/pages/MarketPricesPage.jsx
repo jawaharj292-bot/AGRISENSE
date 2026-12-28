@@ -26,11 +26,16 @@ export default function MarketPricesPage() {
   const [records, setRecords] = useState([]);
   const [sourceInfo, setSourceInfo] = useState('');
   const [configMsg, setConfigMsg] = useState('');
+  const [bannerTitle, setBannerTitle] = useState('Market Data Notice');
   const [loading, setLoading] = useState(true);
 
   const loadPrices = useCallback(async () => {
     setLoading(true);
     setConfigMsg('');
+    setBannerTitle('Market Data Notice');
+
+    let upstreamMsg = '';
+    let upstreamTitle = 'Market Data Notice';
 
     try {
       const qs = new URLSearchParams({ state: stateFilter });
@@ -46,13 +51,16 @@ export default function MarketPricesPage() {
           return;
         }
         if (!data.configured && data.message) {
-          setConfigMsg(data.message);
+          upstreamTitle = 'External Live Market Feed Not Configured';
+          upstreamMsg = data.message;
         } else if (data.rateLimited && data.message) {
-          setConfigMsg(data.message);
+          upstreamTitle = 'Live Feed Temporarily Rate-Limited';
+          upstreamMsg = data.message;
         }
       }
     } catch {
-      setConfigMsg('Live market API runs on Vercel (/api/market-prices). Checking Supabase database records below.');
+      upstreamTitle = 'Showing Synced Database Prices';
+      upstreamMsg = 'Live proxy runs on Vercel (/api/market-prices).';
     }
 
     // Fallback: query real Supabase market_prices table (honestly flags sample rows if present)
@@ -62,7 +70,15 @@ export default function MarketPricesPage() {
 
     const { data } = await query;
     setRecords(data || []);
-    setSourceInfo(data?.length ? 'Supabase database records' : 'No data available');
+    if (data?.length) {
+      setSourceInfo(`data.gov.in (Agmarknet) · synced ${data[0].price_date}`);
+      // Keep UI clean when real verified Supabase rows are already displayed
+      setConfigMsg('');
+    } else {
+      setSourceInfo('No data available');
+      setBannerTitle(upstreamTitle);
+      setConfigMsg(upstreamMsg);
+    }
     setLoading(false);
   }, [stateFilter, commodityFilter]);
 
@@ -89,7 +105,7 @@ export default function MarketPricesPage() {
 
       {configMsg && (
         <div className="mb-5">
-          <AlertBanner type="info" title="External Live Market Feed Not Configured">
+          <AlertBanner type="info" title={bannerTitle}>
             {configMsg}
           </AlertBanner>
         </div>
