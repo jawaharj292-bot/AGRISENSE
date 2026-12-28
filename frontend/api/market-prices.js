@@ -1,5 +1,5 @@
 // Vercel Serverless Function: Market Price Intelligence (data.gov.in Agmarknet proxy)
-// Never invents live market prices.
+// Never invents live market prices. Adds CDN caching to stay well within data.gov.in rate limits.
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -33,7 +33,26 @@ export default async function handler(req, res) {
       params.set('filters[commodity]', commodity);
     }
 
-    const upstream = await fetch(`https://api.data.gov.in/resource/${resourceId}?${params.toString()}`);
+    const upstream = await fetch(`https://api.data.gov.in/resource/${resourceId}?${params.toString()}`, {
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'AGRISENSE-Smart-Agriculture/1.0',
+      },
+    });
+
+    if (upstream.status === 429) {
+      res.setHeader('Cache-Control', 'public, s-maxage=60');
+      return res.status(200).json({
+        configured: true,
+        live: false,
+        rateLimited: true,
+        source: 'data.gov.in (rate limited)',
+        records: [],
+        message:
+          'data.gov.in temporarily rate-limited requests from Vercel (HTTP 429). If you are using a shared/sample key, generate your own personal API key from data.gov.in → My Account → API Key and update MARKET_DATA_API_KEY, or try refreshing in a minute.',
+      });
+    }
+
     if (!upstream.ok) {
       return res.status(502).json({
         configured: true,
@@ -59,6 +78,9 @@ export default async function handler(req, res) {
       data_source: 'data.gov.in (Agmarknet)',
       is_sample_data: false,
     }));
+
+    // Cache live mandi prices at Vercel's Edge CDN for 1 hour (stale OK for 24h)
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
 
     return res.status(200).json({
       configured: true,

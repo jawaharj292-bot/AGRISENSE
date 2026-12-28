@@ -47,6 +47,8 @@ export default function MarketPricesPage() {
         }
         if (!data.configured && data.message) {
           setConfigMsg(data.message);
+        } else if (data.rateLimited && data.message) {
+          setConfigMsg(data.message);
         }
       }
     } catch {
