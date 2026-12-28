@@ -104,7 +104,7 @@ export default function WeatherPage() {
     <div>
       <PageHeader
         title="Weather Intelligence"
-        subtitle="Live temperature, humidity, rainfall, 7-day forecast, and agronomic advisories powered by Open-Meteo."
+        subtitle="Temperature, humidity, rainfall, and 7-day forecast for your fields."
         actions={
           weather && (
             <button onClick={handleSaveRecord} className={btnSecondary}>

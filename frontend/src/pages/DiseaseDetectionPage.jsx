@@ -192,13 +192,13 @@ export default function DiseaseDetectionPage() {
   return (
     <div>
       <PageHeader
-        title="AI Crop Disease Detection"
-        subtitle="Upload leaf photos to private Supabase Storage for real ML classification (when configured) or expert review."
+        title="Disease Detection"
+        subtitle="Upload a clear leaf photo for screening and optional expert review."
       />
 
       <div className="mb-6">
-        <AlertBanner type="info" title="AI-Assisted Screening Policy">
-          Leaf scans are saved securely in private Supabase Storage and screened using your configured server-side AI model (Gemini Vision or custom ML endpoint). Results are screening guidance, not a lab diagnosis — low-confidence or severe cases should always be sent to an agricultural expert for confirmation.
+        <AlertBanner type="info">
+          Results are for initial screening only — confirm chemical treatments with your local agricultural officer.
         </AlertBanner>
       </div>
 

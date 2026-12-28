@@ -129,7 +129,7 @@ export default function RegisterPage() {
           <>
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">Start smart farming</h1>
             <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-              New accounts start securely with the <strong className="text-[var(--foreground)]">Farmer</strong> role.
+              Create your account to track farms, weather, and mandi prices.
             </p>
 
             {error && <div className="mt-4"><AlertBanner type="error" onClose={() => setError('')}>{error}</AlertBanner></div>}

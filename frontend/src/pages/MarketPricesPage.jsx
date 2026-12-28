@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { RefreshCw, Store } from 'lucide-react';
+import { RefreshCw, Search, Store } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import {
   AlertBanner,
@@ -22,80 +22,93 @@ import {
 
 export default function MarketPricesPage() {
   const [stateFilter, setStateFilter] = useState('Tamil Nadu');
-  const [commodityFilter, setCommodityFilter] = useState('');
-  const [records, setRecords] = useState([]);
+  const [districtFilter, setDistrictFilter] = useState('All Districts');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [allRecords, setAllRecords] = useState([]);
   const [sourceInfo, setSourceInfo] = useState('');
-  const [configMsg, setConfigMsg] = useState('');
-  const [bannerTitle, setBannerTitle] = useState('Market Data Notice');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(true);
 
   const loadPrices = useCallback(async () => {
     setLoading(true);
-    setConfigMsg('');
-    setBannerTitle('Market Data Notice');
+    setNotice('');
+    setDistrictFilter('All Districts');
 
-    let upstreamMsg = '';
-    let upstreamTitle = 'Market Data Notice';
+    // Query Supabase synced Agmarknet rows first for broad multi-district coverage
+    const { data: dbRows, error: dbErr } = await supabase
+      .from('market_prices')
+      .select('*')
+      .ilike('state', `%${stateFilter}%`)
+      .order('district', { ascending: true })
+      .order('commodity_name', { ascending: true })
+      .limit(250);
 
+    if (!dbErr && dbRows && dbRows.length > 0) {
+      setAllRecords(dbRows);
+      setSourceInfo(`Agmarknet · ${dbRows[0].price_date}`);
+      setLoading(false);
+      return;
+    }
+
+    // Fallback to live proxy endpoint when DB has no rows for the selected state
     try {
       const qs = new URLSearchParams({ state: stateFilter });
-      if (commodityFilter.trim()) qs.set('commodity', commodityFilter.trim());
       const apiRes = await fetch(`/api/market-prices?${qs.toString()}`);
-
       if (apiRes.ok && apiRes.headers.get('content-type')?.includes('application/json')) {
         const data = await apiRes.json();
-        if (data.configured && data.live && data.records?.length > 0) {
-          setRecords(data.records);
-          setSourceInfo(data.source);
+        if (data.live && data.records?.length > 0) {
+          setAllRecords(data.records);
+          setSourceInfo('Agmarknet Live');
           setLoading(false);
           return;
         }
-        if (!data.configured && data.message) {
-          upstreamTitle = 'External Live Market Feed Not Configured';
-          upstreamMsg = data.message;
-        } else if (data.rateLimited && data.message) {
-          upstreamTitle = 'Live Feed Temporarily Rate-Limited';
-          upstreamMsg = data.message;
-        }
+        if (data.message) setNotice(data.message);
       }
     } catch {
-      upstreamTitle = 'Showing Synced Database Prices';
-      upstreamMsg = 'Live proxy runs on Vercel (/api/market-prices).';
+      setNotice('Unable to load live prices right now.');
     }
 
-    // Fallback: query real Supabase market_prices table (honestly flags sample rows if present)
-    let query = supabase.from('market_prices').select('*').order('price_date', { ascending: false }).limit(50);
-    if (stateFilter) query = query.ilike('state', `%${stateFilter}%`);
-    if (commodityFilter.trim()) query = query.ilike('commodity_name', `%${commodityFilter.trim()}%`);
-
-    const { data } = await query;
-    setRecords(data || []);
-    if (data?.length) {
-      setSourceInfo(`data.gov.in (Agmarknet) · synced ${data[0].price_date}`);
-      // Keep UI clean when real verified Supabase rows are already displayed
-      setConfigMsg('');
-    } else {
-      setSourceInfo('No data available');
-      setBannerTitle(upstreamTitle);
-      setConfigMsg(upstreamMsg);
-    }
+    setAllRecords([]);
+    setSourceInfo('');
     setLoading(false);
-  }, [stateFilter, commodityFilter]);
+  }, [stateFilter]);
 
   useEffect(() => {
     loadPrices();
   }, [loadPrices]);
 
-  const chartData = records.slice(0, 8).map((r) => ({
-    name: `${r.commodity_name} (${r.market_name.slice(0, 10)})`,
+  const districts = useMemo(() => {
+    const set = new Set();
+    allRecords.forEach((r) => {
+      if (r.district) set.add(r.district);
+    });
+    return ['All Districts', ...Array.from(set).sort()];
+  }, [allRecords]);
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return allRecords.filter((r) => {
+      if (districtFilter !== 'All Districts' && r.district !== districtFilter) return false;
+      if (!q) return true;
+      return (
+        r.commodity_name?.toLowerCase().includes(q) ||
+        r.market_name?.toLowerCase().includes(q) ||
+        r.district?.toLowerCase().includes(q) ||
+        r.variety?.toLowerCase().includes(q)
+      );
+    });
+  }, [allRecords, districtFilter, searchQuery]);
+
+  const chartData = filtered.slice(0, 10).map((r) => ({
+    name: r.commodity_name.length > 14 ? `${r.commodity_name.slice(0, 12)}…` : r.commodity_name,
     price: Number(r.modal_price),
   }));
 
   return (
     <div>
       <PageHeader
-        title="Market Price Intelligence"
-        subtitle="Compare mandi crop prices across Indian markets. Sample or unconfigured data is always labeled transparently."
+        title="Mandi Prices"
+        subtitle="Daily wholesale crop rates across Indian districts and Uzhavar Sandhai markets."
         actions={
           <button onClick={loadPrices} className={btnSecondary}>
             <RefreshCw className="h-4 w-4" /> Refresh
@@ -103,81 +116,115 @@ export default function MarketPricesPage() {
         }
       />
 
-      {configMsg && (
+      {notice && (
         <div className="mb-5">
-          <AlertBanner type="info" title={bannerTitle}>
-            {configMsg}
-          </AlertBanner>
+          <AlertBanner type="info">{notice}</AlertBanner>
         </div>
       )}
 
-      <div className="mb-6 flex flex-wrap gap-3">
-        <select className={`${inputClass} max-w-xs`} value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <select className={inputClass} value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
           <option>Tamil Nadu</option>
           <option>Karnataka</option>
-          <option>Kerala</option>
           <option>Andhra Pradesh</option>
           <option>Maharashtra</option>
+          <option>Kerala</option>
         </select>
-        <input
-          className={`${inputClass} max-w-xs`}
-          value={commodityFilter}
-          onChange={(e) => setCommodityFilter(e.target.value)}
-          placeholder="Filter crop (e.g., Tomato, Paddy)"
-        />
+
+        <select className={inputClass} value={districtFilter} onChange={(e) => setDistrictFilter(e.target.value)}>
+          {districts.map((d) => (
+            <option key={d} value={d}>{d}</option>
+          ))}
+        </select>
+
+        <div className="relative">
+          <Search className="absolute left-3.5 top-3 h-4 w-4 text-[var(--muted-foreground)]" />
+          <input
+            className={`${inputClass} pl-10`}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search crop or market..."
+          />
+        </div>
       </div>
 
       {loading ? (
-        <LoadingSpinner label="Checking market prices..." />
-      ) : records.length === 0 ? (
+        <LoadingSpinner label="Loading market rates..." />
+      ) : filtered.length === 0 ? (
         <EmptyState
           icon={Store}
-          title="No market prices loaded yet"
-          description="AGRISENSE does not invent fake live mandi prices. Configure MARKET_DATA_API_KEY in Vercel for live Agmarknet prices, or add verified rows from the Admin Panel."
+          title="No matching market entries"
+          description="Try selecting a different district or clearing your search filter."
         />
       ) : (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-none">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[var(--foreground)]">Modal Price Comparison (₹ / quintal)</h2>
-              <Badge variant="emerald">{sourceInfo}</Badge>
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-semibold text-[var(--foreground)]">
+                  Modal Price Comparison (₹ / quintal)
+                </h2>
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  Showing {filtered.length} entries across {districts.length - 1} {districts.length - 1 === 1 ? 'district' : 'districts'}
+                </p>
+              </div>
+              {sourceInfo && <Badge variant="emerald">{sourceInfo}</Badge>}
             </div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                  <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                  <Tooltip contentStyle={{ backgroundColor: "var(--card)", borderColor: "var(--border-strong)", borderRadius: "12px", color: "var(--foreground)", fontSize: "12px" }} formatter={(v) => [`₹${v}`, 'Modal Price']} />
-                  <Bar dataKey="price" fill="#059669" radius={[6, 6, 0, 0]} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
+                  <YAxis tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--card)',
+                      borderColor: 'var(--border-strong)',
+                      borderRadius: '12px',
+                      color: 'var(--foreground)',
+                      fontSize: '12px',
+                    }}
+                    formatter={(v) => [`₹${v}`, 'Modal Price']}
+                  />
+                  <Bar dataKey="price" fill="#10b981" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-none">
-            <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="border-b border-[var(--border)] bg-[var(--accent-soft)] text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+          <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+            <table className="w-full min-w-[700px] text-left text-sm">
+              <thead className="border-b border-[var(--border)] bg-[var(--card-2)] font-mono text-[11px] uppercase tracking-wider text-[var(--muted-foreground)]">
                 <tr>
                   <th className="px-5 py-3">Commodity</th>
-                  <th className="px-5 py-3">Market</th>
+                  <th className="px-5 py-3">District / Market</th>
                   <th className="px-5 py-3">Min / Max (₹)</th>
-                  <th className="px-5 py-3">Modal Price (₹)</th>
-                  <th className="px-5 py-3">Date & Source</th>
+                  <th className="px-5 py-3">Modal (₹)</th>
+                  <th className="px-5 py-3">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {records.map((row, idx) => (
-                  <tr key={row.id || idx}>
-                    <td className="px-5 py-3 font-medium text-[var(--foreground)]">{row.commodity_name}</td>
-                    <td className="px-5 py-3 text-[var(--muted-foreground)]">{row.market_name}{row.district ? `, ${row.district}` : ''}</td>
-                    <td className="px-5 py-3 text-[var(--muted-foreground)]">₹{row.min_price ?? '—'} / ₹{row.max_price ?? '—'}</td>
-                    <td className="px-5 py-3 font-bold text-[var(--accent)]">₹{row.modal_price}</td>
+                {filtered.map((row, idx) => (
+                  <tr key={row.id || idx} className="hover:bg-[var(--card-2)]/50">
                     <td className="px-5 py-3">
-                      <p className="text-xs text-[var(--muted-foreground)]">{row.price_date}</p>
-                      <Badge variant={row.is_sample_data ? 'amber' : 'emerald'}>
-                        {row.is_sample_data ? 'Sample Data' : row.data_source}
-                      </Badge>
+                      <p className="font-medium text-[var(--foreground)]">{row.commodity_name}</p>
+                      {row.variety && row.variety !== 'Other' && row.variety !== row.commodity_name && (
+                        <p className="text-[11px] text-[var(--muted-foreground)]">{row.variety}</p>
+                      )}
+                    </td>
+                    <td className="px-5 py-3">
+                      <p className="text-xs font-medium text-[var(--foreground)]">{row.district || '—'}</p>
+                      <p className="text-[11px] text-[var(--muted-foreground)]">{row.market_name}</p>
+                    </td>
+                    <td className="px-5 py-3 font-mono text-xs tabular-nums text-[var(--muted-foreground)]">
+                      ₹{row.min_price ?? '—'} / ₹{row.max_price ?? '—'}
+                    </td>
+                    <td className="px-5 py-3 font-mono text-sm font-semibold tabular-nums text-[var(--accent)]">
+                      ₹{row.modal_price}
+                    </td>
+                    <td className="px-5 py-3">
+                      <p className="font-mono text-xs text-[var(--muted-foreground)]">{row.price_date}</p>
+                      {row.is_sample_data && <Badge variant="amber">Sample</Badge>}
                     </td>
                   </tr>
                 ))}

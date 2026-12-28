@@ -185,7 +185,7 @@ export default function AppLayout() {
               <Menu className="h-5 w-5" />
             </button>
             <span className="hidden font-mono text-[11px] text-[var(--muted-foreground)] sm:inline">
-              {profile?.district ? `${profile.district}, ${profile.state || 'India'}` : 'AGRISENSE · Live Workspace'}
+              {profile?.district ? `${profile.district}, ${profile.state || 'India'}` : 'Smart Farming'}
             </span>
           </div>
 

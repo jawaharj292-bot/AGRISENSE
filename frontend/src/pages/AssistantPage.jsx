@@ -67,8 +67,8 @@ export default function AssistantPage() {
   return (
     <div className="flex h-[calc(100vh-8rem)] flex-col">
       <PageHeader
-        title="AI Farming Assistant"
-        subtitle="Bilingual English & Tamil agricultural guidance via secure server-side Vercel AI API."
+        title="Farming Assistant"
+        subtitle="Ask questions about crops, pests, soil health, and irrigation in English or தமிழ்."
         actions={
           <div className="flex rounded-xl border border-[var(--border-strong)] bg-[var(--card)] p-1">
             {['en', 'ta'].map((code) => (

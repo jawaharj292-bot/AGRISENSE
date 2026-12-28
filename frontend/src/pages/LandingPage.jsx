@@ -44,9 +44,9 @@ export default function LandingPage() {
           <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
         </div>
-        <span className="font-mono text-[11px]">agrisense-up.vercel.app/dashboard</span>
+        <span className="font-mono text-[11px]">agrisense / dashboard</span>
         <span className="font-mono text-[11px] text-[var(--accent)]">
-          ● {counts.live ? 'RLS ACTIVE' : 'SYNCING'}
+          ● {counts.live ? 'ONLINE' : 'LOADING'}
         </span>
       </div>
 
@@ -71,39 +71,39 @@ export default function LandingPage() {
         <div className="space-y-5 p-5 sm:p-6 md:col-span-9">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-3.5 text-left">
-              <p className="text-[11px] text-[var(--muted-foreground)]">Weather (Live)</p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">Weather Today</p>
               <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">
-                {liveWeather?.current?.temperatureC != null ? `${liveWeather.current.temperatureC}°C` : 'Live'}
+                {liveWeather?.current?.temperatureC != null ? `${liveWeather.current.temperatureC}°C` : '—'}
               </p>
               <p className="text-[11px] text-[var(--accent)]">
-                {liveWeather?.current?.humidityPct != null ? `${liveWeather.current.humidityPct}% Humidity` : 'Open-Meteo'}
+                {liveWeather?.current?.humidityPct != null ? `${liveWeather.current.humidityPct}% Humidity` : 'Coimbatore'}
               </p>
             </div>
             <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-3.5 text-left">
-              <p className="text-[11px] text-[var(--muted-foreground)]">Reference Crops</p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">Crops Covered</p>
               <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">
                 {counts.crops || '—'}
               </p>
-              <p className="text-[11px] text-[var(--muted-foreground)]">Supabase DB</p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">Regional guide</p>
             </div>
             <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-3.5 text-left">
-              <p className="text-[11px] text-[var(--muted-foreground)]">Disease Catalog</p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">Disease Guides</p>
               <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">
                 {counts.diseases || '—'}
               </p>
-              <p className="text-[11px] text-[var(--muted-foreground)]">EN / TA guides</p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">English & தமிழ்</p>
             </div>
             <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-3.5 text-left">
-              <p className="text-[11px] text-[var(--muted-foreground)]">Security Layer</p>
-              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">13</p>
-              <p className="text-[11px] text-[var(--accent)]">RLS Tables</p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">TN Markets</p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)]">10</p>
+              <p className="text-[11px] text-[var(--accent)]">Districts tracked</p>
             </div>
           </div>
 
           <div className="rounded-xl border border-[var(--border)] bg-[var(--card-2)] p-4 text-left">
             <div className="mb-3 flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--foreground)]">Telemetry & Forecast Preview</span>
-              <span className="font-mono text-[11px] text-[var(--muted-foreground)]">ESP32-Ready · Open-Meteo</span>
+              <span className="font-medium text-[var(--foreground)]">Soil Moisture & Rainfall</span>
+              <span className="font-mono text-[11px] text-[var(--muted-foreground)]">7-day outlook</span>
             </div>
             <svg viewBox="0 0 600 120" className="h-24 w-full overflow-visible">
               <defs>
@@ -176,12 +176,12 @@ export default function LandingPage() {
           badge={
             <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              Live · Supabase + Open-Meteo + Agmarknet
+              Smart Farming for South India · EN / தமிழ்
             </span>
           }
-          heading="Precision intelligence for"
+          heading="Clearer decisions for"
           headingAccent="every acre you farm."
-          tagline="One crisp command center for crop cycles, live weather advisories, ESP32-ready soil irrigation, private leaf diagnostics, mandi prices, and bilingual English/Tamil AI guidance."
+          tagline="Track plots, crop stages, local weather, soil moisture, leaf health, and daily mandi prices in one place — with advice in English and Tamil."
           buttonText={isAuthenticated ? 'Open Farmer Workspace' : 'Create Farmer Account'}
           onButtonClick={() => navigate(isAuthenticated ? '/dashboard' : '/register')}
           secondaryAction={
@@ -196,43 +196,43 @@ export default function LandingPage() {
         />
       </div>
 
-      {/* Hairline 3-Column Feature Strip */}
+      {/* 3-Column Feature Strip */}
       <section id="platform" className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
         <div className="grid overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] sm:grid-cols-3">
           <div className="border-b border-[var(--border)] p-6 sm:border-b-0 sm:border-r">
             <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
-              01 / DIAGNOSTICS
+              01 / CROP HEALTH
             </p>
             <h3 className="mt-2.5 text-sm font-semibold text-[var(--foreground)]">
-              Private Leaf Scans
+              Leaf Photo Screening
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
-              Signed Supabase Storage uploads with expert review queues and honest ML confidence
-              tracking — zero fake predictions.
+              Snap a leaf photo to check for blight, blast, or curl symptoms and send tough cases
+              directly to an agricultural expert.
             </p>
           </div>
           <div className="border-b border-[var(--border)] p-6 sm:border-b-0 sm:border-r">
             <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
-              02 / TELEMETRY
+              02 / IRRIGATION
             </p>
             <h3 className="mt-2.5 text-sm font-semibold text-[var(--foreground)]">
-              ESP32-Ready Irrigation
+              Moisture & Weather Alerts
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
-              Simulated and physical hardware soil moisture streams are clearly separated with
-              automatic irrigation guidance.
+              Combine 7-day rain forecasts with soil sensor readings so you water only when your
+              crop actually needs it.
             </p>
           </div>
           <div className="p-6">
             <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
-              03 / MARKETS & AI
+              03 / MARKETS
             </p>
             <h3 className="mt-2.5 text-sm font-semibold text-[var(--foreground)]">
-              Agmarknet & Bilingual AI
+              Daily Mandi Rates
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
-              Live weather and Indian mandi price integrations paired with English & தமிழ் support
-              proxied securely server-side.
+              Compare wholesale prices across Tamil Nadu Uzhavar Sandhai and APMC markets before
+              bringing produce to sale.
             </p>
           </div>
         </div>
@@ -242,9 +242,9 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-5 text-xs text-[var(--muted-foreground)] sm:flex-row sm:px-8">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
-            <span>AGRISENSE · Secured by Supabase Row Level Security</span>
+            <span>© 2026 AGRISENSE · Built for Indian Agriculture</span>
           </div>
-          <span className="font-mono text-[11px]">Vercel Full-Stack · EN / தமிழ்</span>
+          <span className="font-mono text-[11px]">English & தமிழ்</span>
         </div>
       </footer>
     </div>

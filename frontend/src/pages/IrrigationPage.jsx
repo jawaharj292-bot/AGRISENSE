@@ -130,7 +130,7 @@ export default function IrrigationPage() {
     <div>
       <PageHeader
         title="Smart Irrigation"
-        subtitle="Soil moisture tracking designed for both simulated testing and future ESP32 hardware integration."
+        subtitle="Track soil moisture from field sensors or test devices and plan watering."
         actions={
           <button onClick={() => setModalOpen(true)} disabled={farms.length === 0} className={btnPrimary}>
             <Plus className="h-4 w-4" /> Register Sensor
@@ -139,8 +139,8 @@ export default function IrrigationPage() {
       />
 
       <div className="mb-5">
-        <AlertBanner type="info" title="Simulated vs Physical Hardware Distinction">
-          Every device and reading is strictly tagged with <code>is_simulated</code>. Simulated test readings are visibly labeled so they are never mistaken for live ESP32 field telemetry.
+        <AlertBanner type="info">
+          Test readings are tagged <strong>Simulated</strong> so you can tell them apart from physical ESP32 sensors.
         </AlertBanner>
       </div>
 

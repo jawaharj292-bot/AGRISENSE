@@ -127,7 +127,7 @@ export default function DashboardPage() {
 
       {/* KPI Row */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={MapPin} label="Registered Farms" value={stats.farms} hint="Stored in Supabase" tone="emerald" />
+        <StatCard icon={MapPin} label="Registered Farms" value={stats.farms} hint="Active plots" tone="emerald" />
         <StatCard icon={Wheat} label="Active Crop Cycles" value={stats.activeCrops} hint="Currently growing" tone="sky" />
         <StatCard icon={ScanLine} label="Recent Disease Scans" value={stats.scans} hint="Latest 5 shown below" tone="amber" />
         <StatCard icon={Bell} label="Unread Alerts" value={stats.unread} hint="Weather, irrigation & expert" tone={stats.unread > 0 ? 'rose' : 'slate'} />
@@ -174,8 +174,8 @@ export default function DashboardPage() {
             <div className="mt-4">
               <EmptyState
                 icon={CloudSun}
-                title="Live weather ready on Vercel"
-                description="Live Open-Meteo weather loads via the /api/weather Vercel serverless endpoint. Visit the Weather page or run via `vercel dev`."
+                title="Weather unavailable"
+                description="Open Weather to select a district or registered farm location."
                 action={<Link to="/weather" className={btnSecondary}>Open Weather</Link>}
               />
             </div>
