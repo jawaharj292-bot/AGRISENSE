@@ -197,8 +197,8 @@ export default function DiseaseDetectionPage() {
       />
 
       <div className="mb-6">
-        <AlertBanner type="info" title="Honest AI Integration Policy">
-          AGRISENSE never generates fake disease predictions. Until <code>DISEASE_MODEL_API_URL</code> is configured in Vercel Environment Variables, uploaded leaf scans are stored securely with status <strong>awaiting model integration</strong> and can be sent directly to an agricultural expert for review.
+        <AlertBanner type="info" title="AI-Assisted Screening Policy">
+          Leaf scans are saved securely in private Supabase Storage and screened using your configured server-side AI model (Gemini Vision or custom ML endpoint). Results are screening guidance, not a lab diagnosis — low-confidence or severe cases should always be sent to an agricultural expert for confirmation.
         </AlertBanner>
       </div>
 
@@ -293,10 +293,18 @@ export default function DiseaseDetectionPage() {
                     {scan.symptoms_noted && (
                       <p className="mt-1 text-xs text-[var(--muted-foreground)]">Notes: {scan.symptoms_noted}</p>
                     )}
-                    {scan.diseases?.organic_treatment && (
-                      <p className="mt-2 rounded-lg bg-[var(--accent-soft)] p-2 text-xs text-[var(--foreground)]">
-                        <strong>Treatment guidance:</strong> {scan.diseases.organic_treatment}
-                      </p>
+                    {(scan.diseases?.organic_treatment || scan.raw_inference_response?.organicTreatment || scan.raw_inference_response?.symptoms) && (
+                      <div className="mt-2 space-y-1.5 rounded-lg border border-[var(--border)] bg-[var(--accent-soft)] p-2.5 text-xs text-[var(--foreground)]">
+                        {scan.raw_inference_response?.symptoms && (
+                          <p><strong>Observed symptoms:</strong> {scan.raw_inference_response.symptoms}</p>
+                        )}
+                        {(scan.diseases?.organic_treatment || scan.raw_inference_response?.organicTreatment) && (
+                          <p><strong>Organic guidance:</strong> {scan.diseases?.organic_treatment || scan.raw_inference_response?.organicTreatment}</p>
+                        )}
+                        {(scan.diseases?.chemical_treatment || scan.raw_inference_response?.chemicalTreatment) && (
+                          <p><strong>Chemical guidance:</strong> {scan.diseases?.chemical_treatment || scan.raw_inference_response?.chemicalTreatment}</p>
+                        )}
+                      </div>
                     )}
 
                     <div className="mt-3 flex flex-wrap gap-2">

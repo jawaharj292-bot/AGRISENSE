@@ -1,5 +1,5 @@
 // Vercel Serverless Function: AI Farming Assistant (English & Tamil)
-// Uses Gemini API (GEMINI_API_KEY) or OpenAI API (OPENAI_API_KEY) server-side only.
+// Uses Google Gemini API (GEMINI_API_KEY) or OpenAI API (OPENAI_API_KEY) server-side only.
 // Never exposes API keys to the browser or generates fake LLM answers.
 
 const SYSTEM_PROMPT = `You are AGRISENSE, a knowledgeable, concise AI smart agriculture assistant for Indian farmers (especially Tamil Nadu and South India).
@@ -45,14 +45,17 @@ export default async function handler(req, res) {
       ];
 
       const upstream = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': geminiKey,
+          },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
             contents,
-            generationConfig: { temperature: 0.4, maxOutputTokens: 700 },
+            generationConfig: { temperature: 0.4, maxOutputTokens: 800 },
           }),
         }
       );
@@ -71,7 +74,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ configured: true, provider: 'gemini', model, reply });
     }
 
-    // Fallback: OpenAI-compatible chat completions
     const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
     const messages = [
       { role: 'system', content: `${SYSTEM_PROMPT}\n${langInstruction}` },
